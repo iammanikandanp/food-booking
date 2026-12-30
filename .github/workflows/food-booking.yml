@@ -1,0 +1,35 @@
+name: Food booking
+
+on:
+  schedule:
+    # Times are UTC. Sunday to Thursday, books the next day.
+    - cron: "37 11 * * 0-4"   # 5:07 PM IST
+    - cron: "37 13 * * 0-4"   # 7:07 PM IST (backup)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Test only, do not book"
+        type: boolean
+        default: true
+
+jobs:
+  book:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright
+      - run: playwright install --with-deps chromium
+      - run: python book_meals.py
+        env:
+          FOOD_EMAIL: ${{ secrets.FOOD_EMAIL }}
+          FOOD_PASSWORD: ${{ secrets.FOOD_PASSWORD }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+          SKIP_DATES: ${{ vars.SKIP_DATES }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          QUIET: ${{ github.event.schedule == '37 13 * * 0-4' }}
