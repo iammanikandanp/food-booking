@@ -3,6 +3,7 @@ name: Food booking
 on:
   schedule:
     # Times are UTC. Sunday to Thursday, books the next day.
+    - cron: "15 13 * * 0-4"
     - cron: "37 11 * * 0-4"   # 5:07 PM IST
     - cron: "37 13 * * 0-4"   # 7:07 PM IST (backup)
   workflow_dispatch:
